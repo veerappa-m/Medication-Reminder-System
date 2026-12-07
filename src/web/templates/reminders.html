@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Reminders – Take Your Meds{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Smart Reminder Center</h2>
+  <div class="actions-inline">
+    <a href="{{ url_for('reminders', tab=tab) }}" class="btn">Check Due Now</a>
+    <button type="button" class="btn btn-warning" onclick="triggerTestReminder()">Test Reminder Popup</button>
+  </div>
+</div>
+
+<div class="alert alert-danger" style="line-height:1.6;">
+  <strong>Missed Medication Notifications</strong><br/>
+  {% if total_missed > 0 %}
+    Total missed doses: {{ total_missed }}
+    {% for m in missed_list %}
+      <br/>• {{ m.scheduled_date }} {{ m.scheduled_time }} — {{ m.medicine_name }} ({{ m.dosage }})
+    {% endfor %}
+  {% else %}
+    Great job! No missed doses recorded.
+  {% endif %}
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+    <div class="pill-tabs">
+      <a href="{{ url_for('reminders', tab='pending') }}" class="{% if tab == 'pending' %}active{% endif %}">Pending &amp; Snoozed</a>
+      <a href="{{ url_for('reminders', tab='all') }}" class="{% if tab == 'all' %}active{% endif %}">All Today</a>
+      <a href="{{ url_for('reminders', tab='missed') }}" class="{% if tab == 'missed' %}active{% endif %}">Missed</a>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th><th>Time</th><th>Medicine</th><th>Dosage</th><th>Status</th><th>Snoozed Until</th><th>Instructions</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rem in reminders %}
+      <tr>
+        <td>{{ rem.scheduled_date }}</td>
+        <td><strong>{{ rem.scheduled_time }}</strong></td>
+        <td>{{ rem.medicine_name }}</td>
+        <td>{{ rem.dosage }}</td>
+        <td><span class="badge badge-{{ rem.status }}">{{ rem.status }}</span></td>
+        <td>{{ rem.snooze_until[11:16] if rem.snooze_until else '-' }}</td>
+        <td>{{ rem.instructions or '-' }}</td>
+        <td>
+          {% if rem.status in ['Pending', 'Snoozed'] %}
+          <form method="POST" action="{{ url_for('reminder_action') }}" class="actions-inline">
+            <input type="hidden" name="schedule_id" value="{{ rem.id }}" />
+            <input type="hidden" name="next" value="{{ url_for('reminders', tab=tab) }}" />
+            <button type="submit" name="action" value="Taken" class="btn btn-sm btn-success">Taken</button>
+            <button type="submit" name="action" value="Snoozed" class="btn btn-sm btn-warning">Snooze 10m</button>
+            <button type="submit" name="action" value="Skipped" class="btn btn-sm btn-neutral">Skip</button>
+          </form>
+          {% else %}
+          <span style="color:#94A3B8; font-size:12px;">Finalized</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="color:#64748B;">No reminders in this view.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

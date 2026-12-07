@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}History – Take Your Meds{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Medication History</h2>
+  <a href="{{ url_for('export_history') }}" class="btn">Export CSV</a>
+</div>
+
+<div class="card">
+  <form method="GET" action="{{ url_for('history') }}" class="form-grid" style="align-items:end;">
+    <div class="form-group">
+      <label>Search Medicine</label>
+      <input type="text" name="search" value="{{ search }}" placeholder="Search medicine name..." />
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select name="status">
+        {% for st in ['All', 'Taken', 'Skipped', 'Missed', 'Snoozed'] %}
+        <option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Date Range</label>
+      <select name="range">
+        <option value="all" {% if date_range == 'all' %}selected{% endif %}>All Dates</option>
+        <option value="today" {% if date_range == 'today' %}selected{% endif %}>Today (Daily)</option>
+        <option value="week" {% if date_range == 'week' %}selected{% endif %}>Last 7 Days (Weekly)</option>
+        <option value="specific" {% if date_range == 'specific' %}selected{% endif %}>Specific Date</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Specific Date</label>
+      <input type="date" name="date" value="{{ specific_date }}" />
+    </div>
+    <div class="actions-inline">
+      <button type="submit" class="btn">Apply</button>
+      <a href="{{ url_for('history') }}" class="btn btn-neutral">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <p style="font-size:12px; color:#64748B; margin-bottom:10px;">Showing {{ records|length }} record(s)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Action Time</th><th>Medicine</th><th>Dosage</th><th>Scheduled Date</th><th>Time</th><th>Status</th><th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in records %}
+      <tr>
+        <td>{{ rec.action_time }}</td>
+        <td><strong>{{ rec.medicine_name }}</strong></td>
+        <td>{{ rec.dosage }}</td>
+        <td>{{ rec.scheduled_date }}</td>
+        <td>{{ rec.scheduled_time }}</td>
+        <td><span class="badge badge-{{ rec.action }}">{{ rec.action }}</span></td>
+        <td>{{ rec.notes or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="color:#64748B;">No history records match the filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

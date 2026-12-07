@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Analytics – Take Your Meds{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2 class="page-title">Reports &amp; Adherence Analytics</h2>
+  <div class="actions-inline">
+    <a href="{{ url_for('download_report_txt', mode='daily') }}" class="btn btn-outline">Download Daily (.txt)</a>
+    <a href="{{ url_for('download_report_txt', mode='weekly') }}" class="btn">Download Weekly (.txt)</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card success">
+    <div class="kpi-label">Today's Adherence</div>
+    <div class="kpi-value">{{ "%.1f"|format(stats.today_adherence) }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">7-Day Weekly Adherence</div>
+    <div class="kpi-value">{{ "%.1f"|format(stats.weekly_adherence) }}%</div>
+  </div>
+  <div class="kpi-card info">
+    <div class="kpi-label">Doses Tracked (7 Days)</div>
+    <div class="kpi-value">{{ stats.weekly_total }}</div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px; margin-bottom:18px;">
+  <div class="card" style="text-align:center;">
+    <img src="{{ url_for('analytics_pie_png') }}" alt="7-Day Status Pie Chart" style="max-width:100%; height:auto;" />
+  </div>
+  <div class="card" style="text-align:center;">
+    <img src="{{ url_for('analytics_bar_png') }}" alt="Daily Status Bar Chart" style="max-width:100%; height:auto;" />
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+  <div class="card">
+    <h3 style="font-size:15px; margin-bottom:8px;">Daily Report</h3>
+    <pre style="background:#F8FAFC; padding:12px; border-radius:8px; font-size:12px; overflow:auto; white-space:pre-wrap;">{{ daily_report }}</pre>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px; margin-bottom:8px;">Weekly Report</h3>
+    <pre style="background:#F8FAFC; padding:12px; border-radius:8px; font-size:12px; overflow:auto; white-space:pre-wrap;">{{ weekly_report }}</pre>
+  </div>
+</div>
+{% endblock %}

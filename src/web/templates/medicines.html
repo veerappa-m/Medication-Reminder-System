@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Medicines – Take Your Meds{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Medicine Management</h2>
+    <p class="page-subtitle">Enter only your own prescribed medication schedule.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="font-size:15px; margin-bottom:12px;">{{ "Edit Medicine" if edit_med else "Add Medicine to Course" }}</h3>
+  {% if courses %}
+  <form method="POST" action="{{ url_for('medicines') }}">
+    <input type="hidden" name="op" value="save" />
+    <input type="hidden" name="medicine_id" value="{{ edit_med.id if edit_med else '' }}" />
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Course *</label>
+        <select name="course_id" {% if edit_med %}disabled{% endif %}>
+          {% for c in courses %}
+          <option value="{{ c.id }}" {% if edit_med and edit_med.course_id == c.id %}selected{% endif %}>#{{ c.id }} - {{ c.course_name }} ({{ c.status }})</option>
+          {% endfor %}
+        </select>
+        {% if edit_med %}<input type="hidden" name="course_id" value="{{ edit_med.course_id }}" />{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Medicine Name *</label>
+        <input type="text" name="medicine_name" value="{{ edit_med.medicine_name if edit_med else '' }}" placeholder="e.g., Amoxicillin" required />
+      </div>
+      <div class="form-group">
+        <label>Dosage *</label>
+        <input type="text" name="dosage" value="{{ edit_med.dosage if edit_med else '' }}" placeholder="e.g., 500 mg or 1 tablet" required />
+      </div>
+      <div class="form-group">
+        <label>Frequency *</label>
+        <select name="frequency">
+          {% for freq in ['Once Daily', 'Twice Daily', 'Three Times Daily', 'Four Times Daily', 'Custom'] %}
+          <option value="{{ freq }}" {% if edit_med and edit_med.frequency == freq %}selected{% endif %}>{{ freq }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Daily Timings (HH:MM, comma-separated) *</label>
+        <input type="text" name="daily_timings" value="{{ edit_med.daily_timings_str if edit_med else '' }}" placeholder="e.g., 08:00, 20:00" required />
+      </div>
+      <div class="form-group">
+        <label>Instructions (Optional)</label>
+        <input type="text" name="instructions" value="{{ edit_med.instructions if edit_med else '' }}" placeholder="e.g., Take after meals" />
+      </div>
+    </div>
+    <div class="actions-inline" style="margin-top:14px;">
+      <button type="submit" class="btn">{{ "Update Medicine" if edit_med else "Add Medicine" }}</button>
+      {% if edit_med %}
+      <a href="{{ url_for('medicines') }}" class="btn btn-neutral">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+  {% else %}
+  <p style="color:#64748B; font-size:13px;">Please create a <a href="{{ url_for('courses') }}">Medication Course</a> first before adding medicines.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Course</th><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Daily Timings</th><th>Instructions</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in medicines %}
+      <tr>
+        <td>{{ m.medicine_id }}</td>
+        <td>{{ m.course_name }}</td>
+        <td><strong>{{ m.medicine_name }}</strong></td>
+        <td>{{ m.dosage }}</td>
+        <td>{{ m.frequency }}</td>
+        <td>{{ m.daily_timings }}</td>
+        <td>{{ m.instructions or '-' }}</td>
+        <td class="actions-inline">
+          <a href="{{ url_for('medicines', edit=m.medicine_id) }}" class="btn btn-sm btn-outline">Edit</a>
+          <form method="POST" action="{{ url_for('medicines') }}" onsubmit="return confirm('Delete this medicine and its schedules?');">
+            <input type="hidden" name="op" value="delete" />
+            <input type="hidden" name="medicine_id" value="{{ m.medicine_id }}" />
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="color:#64748B;">No medicines added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

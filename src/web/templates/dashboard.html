@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Take Your Meds{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Medication Dashboard</h2>
+    <p class="page-subtitle">Overview for {{ today_pretty }}</p>
+  </div>
+  <div class="actions-inline">
+    <button type="button" class="btn btn-warning" onclick="triggerTestReminder()">Test Reminder</button>
+    <a href="{{ url_for('dashboard') }}" class="btn">Refresh</a>
+  </div>
+</div>
+
+{% if stats.missed > 0 %}
+<div class="alert alert-danger">
+  Missed Dose Alert: You have {{ stats.missed }} missed dose(s) recorded today.
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Medicines</div>
+    <div class="kpi-value">{{ stats.total_medicines }}</div>
+  </div>
+  <div class="kpi-card info">
+    <div class="kpi-label">Today's Scheduled Doses</div>
+    <div class="kpi-value">{{ stats.today_scheduled }}</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Medicines Taken</div>
+    <div class="kpi-value">{{ stats.taken }}</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">Pending Medicines</div>
+    <div class="kpi-value">{{ stats.pending }}</div>
+  </div>
+  <div class="kpi-card neutral">
+    <div class="kpi-label">Skipped Medicines</div>
+    <div class="kpi-value">{{ stats.skipped }}</div>
+  </div>
+  <div class="kpi-card danger">
+    <div class="kpi-label">Missed Doses</div>
+    <div class="kpi-value">{{ stats.missed }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="font-size:16px; margin-bottom:12px;">Today's Scheduled Doses</h3>
+  {% if schedules %}
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th><th>Medicine</th><th>Dosage</th><th>Course</th><th>Status</th><th>Instructions</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rem in schedules %}
+      <tr>
+        <td><strong>{{ rem.scheduled_time }}</strong></td>
+        <td>{{ rem.medicine_name }}</td>
+        <td>{{ rem.dosage }}</td>
+        <td>{{ rem.course_name }}</td>
+        <td>
+          <span class="badge badge-{{ rem.status }}">
+            {{ rem.status }}{% if rem.status == 'Snoozed' and rem.snooze_until %} ({{ rem.snooze_until[11:16] }}){% endif %}
+          </span>
+        </td>
+        <td>{{ rem.instructions or '-' }}</td>
+        <td>
+          {% if rem.status in ['Pending', 'Snoozed'] %}
+          <form method="POST" action="{{ url_for('reminder_action') }}" class="actions-inline">
+            <input type="hidden" name="schedule_id" value="{{ rem.id }}" />
+            <input type="hidden" name="next" value="{{ url_for('dashboard') }}" />
+            <button type="submit" name="action" value="Taken" class="btn btn-sm btn-success">Taken</button>
+            <button type="submit" name="action" value="Snoozed" class="btn btn-sm btn-warning">Snooze 10m</button>
+            <button type="submit" name="action" value="Skipped" class="btn btn-sm btn-neutral">Skip</button>
+          </form>
+          {% else %}
+          <span style="color:#94A3B8; font-size:12px;">Recorded</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#64748B; font-size:13px;">No doses scheduled for today. Add a course and medicine to begin.</p>
+  {% endif %}
+</div>
+{% endblock %}
